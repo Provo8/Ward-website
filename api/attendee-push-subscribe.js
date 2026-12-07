@@ -4,7 +4,7 @@
 // (used to target appointment reminders) but isn't required — a device can
 // subscribe for general ward announcements before ever booking anything.
 
-const { SUPABASE_URL, SUPABASE_ANON_KEY } = require("./_lib");
+const { supabaseServiceFetch } = require("./_lib");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -23,14 +23,11 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const upsertRes = await fetch(`${SUPABASE_URL}/rest/v1/attendee_push_subscriptions?on_conflict=endpoint`, {
+    // Service-role key: an upsert on an already-saved device is an UPDATE,
+    // which the anon key isn't allowed to do (it can only INSERT here).
+    const upsertRes = await supabaseServiceFetch("attendee_push_subscriptions?on_conflict=endpoint", {
       method: "POST",
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        "Content-Type": "application/json",
-        Prefer: "resolution=merge-duplicates,return=minimal",
-      },
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
       body: JSON.stringify({
         email: email ? email.trim().toLowerCase() : null,
         endpoint: subscription.endpoint,

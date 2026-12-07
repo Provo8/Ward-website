@@ -149,6 +149,10 @@ ALTER TABLE appointments ADD COLUMN IF NOT EXISTS google_event_id TEXT;
 -- which the attendee themselves writes and does see echoed back to them.
 ALTER TABLE appointments ADD COLUMN IF NOT EXISTS admin_notes TEXT;
 
+-- Checked off by leadership on the admin dashboard once the meeting actually
+-- happened (api/admin-data.js, action: 'update'). Admin-only like admin_notes.
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS met BOOLEAN NOT NULL DEFAULT false;
+
 -- ============================================================
 -- 5b. Admin Push Subscriptions
 --     Web Push endpoints for admins who opted into new-appointment

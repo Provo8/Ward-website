@@ -187,11 +187,12 @@ async function handleAppointments(req, res) {
 
   if (action === "update") {
     if (!id) return res.status(400).json({ error: "Missing appointment id." });
-    const { notes, admin_notes } = req.body;
+    const { notes, admin_notes, met } = req.body;
 
     const patch = {};
     if (notes !== undefined) patch.notes = notes || null;
     if (admin_notes !== undefined) patch.admin_notes = admin_notes || null;
+    if (met !== undefined) patch.met = Boolean(met);
     if (Object.keys(patch).length === 0) return res.status(400).json({ error: "Nothing to update." });
 
     const updateRes = await supabaseServiceFetch(`appointments?id=eq.${encodeURIComponent(id)}`, {

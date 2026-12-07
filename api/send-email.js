@@ -47,7 +47,11 @@ module.exports = async function handler(req, res) {
     const title     = meeting_type_title || "Bishopric Interview";
     const location  = "Bishop's Office (Manavu Chapel, up the stairs) / Provo YSA 8th Ward";
     const origin    = `https://${req.headers.host}`;
-    const rescheduleUrl = `${origin}/#schedule`;
+    // The Reschedule button cancels this booking before opening the booking
+    // page (see api/cancel-appointment.js), so they don't end up with two.
+    const rescheduleUrl = (id && cancel_token)
+      ? `${origin}/api/cancel-appointment?id=${encodeURIComponent(id)}&token=${encodeURIComponent(cancel_token)}&reschedule=1`
+      : `${origin}/schedule`;
 
     const formattedDate = startDate.toLocaleDateString("en-US", {
       weekday: "long", month: "long", day: "numeric", year: "numeric",
@@ -60,7 +64,7 @@ module.exports = async function handler(req, res) {
 
     // ── CANCEL ───────────────────────────────────────────────────
     if (action === "cancel") {
-      const cancelHtml = renderCancellationHtml({ name: attendee_name, title, formattedDate, formattedTime, rescheduleUrl });
+      const cancelHtml = renderCancellationHtml({ name: attendee_name, title, formattedDate, formattedTime, rescheduleUrl: `${origin}/schedule` });
       await transporter.sendMail({
         from: `"Provo YSA 8th Ward" <${process.env.GMAIL_USER}>`,
         to: attendee_email,

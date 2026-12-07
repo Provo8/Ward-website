@@ -136,7 +136,7 @@ module.exports = async function handler(req, res) {
           const cancelUrl = appt.cancel_token
             ? `${origin}/api/cancel-appointment?id=${encodeURIComponent(appt.id)}&token=${encodeURIComponent(appt.cancel_token)}`
             : null;
-          const rescheduleUrl = `${origin}/#schedule`;
+          const rescheduleUrl = cancelUrl ? `${cancelUrl}&reschedule=1` : `${origin}/schedule`;
 
           const html = renderReminderHtml({
             name: appt.attendee_name, title, formattedDate, formattedTime, location,

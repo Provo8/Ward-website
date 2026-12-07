@@ -1162,7 +1162,11 @@ function renderAppointmentCard(apt) {
           </div>
         </div>
       </div>
-      <div class="flex items-center gap-1 shrink-0 text-on-surface-variant dark:text-outline-variant group-hover:text-primary transition-colors">
+      <div class="flex items-center gap-2 shrink-0 text-on-surface-variant dark:text-outline-variant group-hover:text-primary transition-colors">
+        <label onclick="event.stopPropagation()" class="flex flex-col items-center gap-0.5 cursor-pointer px-1" title="Check once you've met with them">
+          <input type="checkbox" ${apt.met ? 'checked' : ''} onchange="handleToggleAppointmentMet('${escapeHtml(apt.id)}', this)" class="w-5 h-5 rounded accent-green-600 cursor-pointer">
+          <span class="text-[10px] font-mono font-bold uppercase ${apt.met ? 'text-green-700 dark:text-green-400' : ''}">Met</span>
+        </label>
         <span class="material-symbols-outlined text-[24px] group-hover:translate-x-1 transition-transform">chevron_right</span>
       </div>
     </div>
@@ -1269,6 +1273,34 @@ async function handleSaveAppointmentNotes() {
   }
 }
 
+/**
+ * Admin: check/uncheck the "Met" box on an appointment card to record whether
+ * the meeting actually happened. Puts the box back if the save fails.
+ */
+async function handleToggleAppointmentMet(aptId, checkbox) {
+  const met = checkbox.checked;
+  checkbox.disabled = true;
+
+  const result = await adminApiFetch('/api/admin-data', {
+    resource: 'appointments',
+    action: 'update',
+    id: aptId,
+    met,
+  });
+  checkbox.disabled = false;
+
+  if (!result || !result.success) {
+    checkbox.checked = !met;
+    return;
+  }
+
+  const apt = (SCHEDULING_STATE.appointments || []).find(a => a.id === aptId || String(a.id) === String(aptId));
+  if (apt) {
+    apt.met = met;
+    localStorage.setItem('ward_appointments', JSON.stringify(SCHEDULING_STATE.appointments));
+  }
+  renderAppointmentsFeed();
+}
 
 async function handleCancelSelectedMeetingAdmin() {
   const aptId = SCHEDULING_STATE.selectedAppointmentId;
